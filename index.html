@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV Doctor</title>
+<meta name="claude:search" content="CSV Doctor is a data-quality checker for CSV files that runs entirely in the browser. Drop in or paste a CSV and it diagnoses missing values, duplicate rows and keys, mixed date formats, numbers stored as text, inconsistent casing and outliers, then gives a health score, a ready-to-run pandas cleaning script and a cleaned CSV to copy. Deep green header with a large score readout above a white report. Similar to a data profiling or data cleaning tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--amb:#e09b2d;--bg:light-dark(#ffffff,#0e1715);--ink:light-dark(#12201d,#e7eee9);--mut:light-dark(#56665f,#9aaca5);--line:light-dark(#dde5e0,#243430);--soft:light-dark(#f1f6f2,#152320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:var(--g);color:#fff}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<style>
+.hero{background:var(--g);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(38px,5vw,52px)}
+.lede{color:var(--lime);max-width:46ch;margin:12px 0 22px;font-size:17px}
+.drop{border:2px dashed #ffffff50;border-radius:14px;padding:16px;background:#ffffff0c;display:grid;gap:12px}
+.drop.over{border-color:var(--lime);background:#ffffff1f}
+.drop .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drop .hint{color:#d6e6df;font-size:14px}
+.hero button{background:var(--lime);color:var(--g)}
+.hero button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff60}
+textarea{width:100%;min-height:110px;resize:vertical;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;border:0;background:#002e27;color:#e9f3ee}
+textarea::placeholder{color:#8fb3a8}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px;color:#d6e6df}
+.chk input{width:20px;height:20px;accent-color:var(--coral)}
+.err{color:#ffd2ca;font-weight:600;margin:0}
+.verdict{background:#002e27;border-radius:16px;padding:clamp(18px,3vw,28px)}
+.src{margin:0;color:#b9d2c9;font-size:14px;overflow-wrap:anywhere}
+.score{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.score b{font:700 clamp(72px,11vw,120px)/0.9 "Inter Tight",Inter,sans-serif;letter-spacing:-0.03em}
+.score small{font-size:22px;color:#b9d2c9}
+.label{font:600 20px/1.25 "Inter Tight",Inter,sans-serif;margin:8px 0 14px;color:var(--lime)}
+.scale{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--coral) 0 60%,var(--amb) 60% 85%,#7fd1a8 85%)}
+.scale i{position:absolute;top:-6px;width:4px;height:22px;background:#fff;border-radius:2px;transform:translateX(-2px);transition:left .5s}
+.ticks{position:relative;height:20px;font-size:13px;color:#9fbcb2;margin-top:6px}.ticks span{position:absolute;transform:translateX(-50%)}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 0;padding-top:16px;border-top:1px solid #ffffff25}
+@media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.figs div{display:grid}
+.figs b{font:700 26px/1.1 "Inter Tight",Inter,sans-serif}
+.figs span{font-size:13px;color:#b9d2c9}
+.sev{display:grid;gap:6px;margin-top:16px}
+.sev div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px}
+.sev i{display:block;height:8px;border-radius:4px}
+.sev em{font-style:normal;text-align:end;font-weight:600}
+</style>
+<div class="in">
+  <div>
+    <h1>CSV Doctor</h1>
+    <p class="lede">Drop in a messy CSV. Get a diagnosis, a pandas script that fixes it, and a clean file. Everything runs in your browser and nothing is uploaded.</p>
+    <div class="drop" id="drop">
+      <div class="row">
+        <button id="pick" type="button">Choose a CSV file</button>
+        <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+        <span class="hint">or drop one here, or paste below</span>
+      </div>
+      <textarea id="paste" spellcheck="false" placeholder="order_id,city,amount&#10;1001,Delhi,1250"></textarea>
+      <div class="row">
+        <button id="run" type="button">Analyse pasted text</button>
+        <button id="sample" type="button" class="ghost">Load messy sample</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="dayfirst" checked> Dates are day-first (03/11/2026 means 3 November)</label>
+      <p class="err" id="err" hidden></p>
+    </div>
+  </div>
+  <div class="verdict" aria-live="polite">
+    <p class="src" id="src">No file yet</p>
+    <div class="score"><b id="score">–</b><small>/100</small></div>
+    <p class="label" id="label"></p>
+    <div class="scale"><i id="ptr" style="left:0%"></i></div>
+    <div class="ticks"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:85%">85</span><span style="left:100%">100</span></div>
+    <div class="figs" id="figs"></div>
+    <div class="sev" id="sev"></div>
+  </div>
+</div>
+</header>
+
+<main>
+<section class="band" id="diagnosis">
+<style>
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;margin-bottom:22px}
+.head p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.issues{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.issues li{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.issues h3{font-size:18px;line-height:1.25}
+.issues p{margin:0;font-size:15px}
+.issues .fix{color:var(--mut)}
+.chip{justify-self:start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
+.s-high .chip{background:var(--coral);color:#3a0c04}
+.s-med .chip{background:var(--amb);color:#3a2300}
+.s-low .chip{background:var(--soft);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.s-high{border-color:var(--coral)!important}
+.ok{padding:22px;border-radius:14px;background:var(--soft);font-size:17px}
+q{quotes:'"' '"';font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--soft);padding:0 4px;border-radius:4px}
+</style>
+<div class="in">
+  <div class="head"><div><h2 id="dxTitle">Diagnosis</h2><p id="dxSub"></p></div></div>
+  <ul class="issues" id="issues"></ul>
+</div>
+</section>
+
+<section class="band" id="columns" style="background:var(--soft)">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td b{font-weight:600}
+.ty{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.mb{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.mb i{display:block;width:70px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.mb i s{display:block;height:100%;background:var(--coral)}
+.ex{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+</style>
+<div class="in">
+  <div class="head"><div><h2>Column profiles</h2><p>What each column holds once placeholder values like <q>N/A</q> are counted as missing.</p></div></div>
+  <table class="stack" id="coltab"><thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Distinct</th><th>Summary</th><th>Examples</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section class="band" id="fix">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.bar h3{font-size:20px}
+pre{margin:0;background:#06231e;color:#dff0e8;border-radius:12px;padding:16px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:620px}
+.log{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px}
+.log li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:baseline}
+.log b{font:700 20px "Inter Tight",Inter,sans-serif;color:var(--g);text-align:end}
+:root[data-theme=dark] .log b{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .log b{color:var(--lime)}}
+.prev{border:1px solid var(--line);border-radius:12px}
+.prev table{font-size:13px}
+.prev td,.prev th{padding:6px 10px;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+<div class="in">
+  <div class="head"><div><h2>Fix it</h2><p>Run the script on your own copy, or take the cleaned CSV straight from here. Outliers are flagged in a new column, never deleted.</p></div></div>
+  <div class="two">
+    <div>
+      <div class="bar"><h3>pandas cleaning script</h3><button id="copyPy" type="button">Copy script</button></div>
+      <pre><code id="py"></code></pre>
+      <p class="note">Needs pandas 2.0 or newer for mixed-format dates.</p>
+    </div>
+    <div>
+      <div class="bar"><h3>What the clean changed</h3><button id="copyCsv" type="button">Copy cleaned CSV</button></div>
+      <ul class="log" id="log"></ul>
+      <div class="prev scroll"><table id="prev"></table></div>
+      <p class="note" id="prevNote"></p>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<footer class="band" style="background:var(--g);color:#d6e6df;padding-block:22px">
+  <div class="in" style="font-size:14px">CSV Doctor reads your file with JavaScript on this page. No data leaves your device. The sample is made-up order data.</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number.isInteger(n)?n.toLocaleString('en-IN'):n.toLocaleString('en-IN',{maximumFractionDigits:2});
+const NA=new Set(['','na','n/a','null','none','nan','-','--','?','missing','undefined','#n/a']);
+const NA_PY=['','na','n/a','null','none','nan','-','--','?','missing','undefined','#n/a'];
+const BOOL={true:'True',yes:'True',y:'True',t:'True',false:'False',no:'False',n:'False',f:'False'};
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const reNum=/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
+const SAMPLE=`Order ID,Customer Name, City ,Order Date,Amount,Status,Rating,Currency,Notes
+1001,Aarav Sharma,Delhi,2026-11-02,"₹1,250",Delivered,4,INR,
+1002,Priya Nair,Mumbai,03/11/2026,860,Delivered,5,INR,
+1003, Rohan Das ,DELHI,2026-11-03,"₹2,100",delivered,N/A,INR,
+1004,Sneha Iyer,Bengaluru,04-11-2026,1490,Cancelled,3,INR,
+1005,Vikram Rao,Bengaluru,2026-11-05,999999,Delivered,4,INR,
+1006,Ananya Gupta,Pune,5 Nov 2026,720,Returned,2,INR,
+1002,Priya Nair,Mumbai,03/11/2026,860,Delivered,5,INR,
+1007,Kabir Singh,Delhi,2026-11-06,,Delivered,5,INR,
+1008,Meera Joshi,mumbai,2026-11-07,"1,975",DELIVERED,4,INR,
+1009,Arjun Menon,Chennai,2026-11-07,640,Delivered,null,INR,
+1010,Isha Patel,Ahmedabad,2026-11-08,1120,Pending,4,INR,
+1011,Dev Kapoor,Pune,2026-11-09,880,Delivered,4,INR,
+1012,Nisha Reddy,Hyderabad,2026-11-09,1340,delivered,5,INR,
+1010,Tara Bose,Kolkata,2026-11-10,1560,Delivered,3,INR,
+1013,Farhan Ali,Delhi,2026-11-11,two thousand,Delivered,4,INR,
+1014,Lakshmi V,Chennai,2026-11-12,990,Cancelled,1,INR,
+`;
+
+const snake=h=>h.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+const numLike=v=>{const s=v.replace(/^rs\.?\s*/i,'').replace(/[₹$€£,\s%]/g,'');return s!==v&&reNum.test(s)?s:null};
+const toNum=v=>reNum.test(v)?+v:(numLike(v)!==null?+numLike(v):NaN);
+
+function detectDelim(text){
+  const line=text.split(/\r?\n/).find(l=>l.trim())||'';const c={',':0,';':0,'\t':0,'|':0};let q=false;
+  for(const ch of line){if(ch==='"')q=!q;else if(!q&&ch in c)c[ch]++}
+  const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return best[1]?best[0]:',';
+}
+function parse(text,d){
+  text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"'&&f.trim()===''){q=true;f=''}
+    else if(ch===d){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>!(r.length===1&&r[0].trim()===''));
+}
+function pdate(v,dayFirst){
+  let m,y,mo,d,f,amb=false;
+  if(m=v.match(/^(\d{4})([-\/.])(\d{1,2})\2(\d{1,2})$/)){y=+m[1];mo=+m[3];d=+m[4];f=`YYYY${m[2]}MM${m[2]}DD`}
+  else if(m=v.match(/^(\d{1,2})([-\/.])(\d{1,2})\2(\d{4})$/)){const a=+m[1],b=+m[3],s=m[2];y=+m[4];
+    let df;if(a>12&&b<=12)df=true;else if(b>12&&a<=12)df=false;else{df=dayFirst;amb=a!==b}
+    if(df){d=a;mo=b}else{mo=a;d=b}f=df?`DD${s}MM${s}YYYY`:`MM${s}DD${s}YYYY`}
+  else if(m=v.match(/^(\d{1,2})[ -]([a-z]{3,9})\.?[ ,-]+(\d{4})$/i)){d=+m[1];mo=MON[m[2].slice(0,3).toLowerCase()];y=+m[3];f='D Mon YYYY'}
+  else if(m=v.match(/^([a-z]{3,9})\.? (\d{1,2}),? (\d{4})$/i)){mo=MON[m[1].slice(0,3).toLowerCase()];d=+m[2];y=+m[3];f='Mon D, YYYY'}
+  else return null;
+  if(!mo||mo>12||d<1||d>new Date(y,mo,0).getDate())return null;
+  return {iso:`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`,f,amb};
+}
+function quant(sorted,p){const i=(sorted.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo)}
+function caseCanon(vals){
+  const g=new Map();
+  vals.forEach(v=>{const k=v.toLowerCase();if(!g.has(k))g.set(k,new Map());const m=g.get(k);m.set(v,(m.get(v)||0)+1)});
+  const canon=new Map(),groups=[];
+  g.forEach((m,k)=>{let best=null,bc=-1;m.forEach((c,v)=>{if(c>bc){best=v;bc=c}});canon.set(k,best);if(m.size>1)groups.push([...m.keys()])});
+  return {canon,groups};
+}
+const norm=v=>v.trim().replace(/\s+/g,' ');
+
+function analyse(text,dayFirst,name){
+  const delim=detectDelim(text);const all=parse(text,delim);
+  if(all.length<2)throw new Error('I need a header row and at least one data row.');
+  const head=all[0];const W=head.length;let ragged=0;
+  const rows=all.slice(1).map(r=>{
+    if(r.length!==W&&!(r.length>W&&r.slice(W).every(x=>x.trim()==='')))ragged++;
+    r=r.slice(0,W);while(r.length<W)r.push('');return r});
+  const n=rows.length;const issues=[];
+  const add=(sev,col,title,detail,fix)=>issues.push({sev,col,title,detail,fix});
+  const seen={};
+  const cols=head.map((h,j)=>{
+    let key=snake(h);if(seen[key]!=null){seen[key]++;key=`${key}_${seen[key]}`}else seen[key]=0;
+    const label=h.trim()||`Column ${j+1}`;
+    let miss=0,ph=0,ws=0;const vals=[];const phEx=new Set();
+    rows.forEach(r=>{const v=r[j],t=norm(v);if(NA.has(t.toLowerCase())){miss++;if(t!==''){ph++;phEx.add(t)}return}if(t!==v)ws++;vals.push(t)});
+    const nm=vals.length;let num=0,nl=0,dt=0,bo=0,amb=0;const fm={};const nlEx=[];
+    for(const v of vals){
+      if(reNum.test(v))num++;else if(numLike(v)!==null){nl++;if(nlEx.length<3&&!nlEx.includes(v))nlEx.push(v)}
+      const p=pdate(v,dayFirst);if(p){dt++;fm[p.f]=(fm[p.f]||0)+1;if(p.amb)amb++}
+      if(v.toLowerCase() in BOOL)bo++}
+    let type='text';
+    if(nm===0)type='empty';else if(dt/nm>=.9)type='date';else if((num+nl)/nm>=.9)type='number';else if(bo/nm>=.9)type='boolean';
+    const uniq=new Set(vals);const c={name:label,key,type,n,miss,ph,ws,nm,uniq:uniq.size,nl,fm,amb,ex:[...uniq].slice(0,3),bad:[],out:[],groups:[],isKey:/(^|_)id$|^id(_|$)/.test(key)};
+    if(type==='number'){
+      const nums=vals.map(toNum);c.bad=vals.filter((v,i)=>isNaN(nums[i]));
+      const s=nums.filter(x=>!isNaN(x)).sort((a,b)=>a-b);c.int=s.every(Number.isInteger);
+      if(s.length){c.min=s[0];c.max=s[s.length-1];c.med=quant(s,.5);c.mean=s.reduce((a,b)=>a+b,0)/s.length}
+      if(s.length>=8&&!c.isKey){const q1=quant(s,.25),q3=quant(s,.75),iqr=q3-q1;c.out=[...new Set(s.filter(x=>x<q1-1.5*iqr||x>q3+1.5*iqr))]}
+    }else if(type==='date'){
+      const ds=[];vals.forEach(v=>{const p=pdate(v,dayFirst);if(p)ds.push(p.iso);else c.bad.push(v)});ds.sort();c.first=ds[0];c.last=ds[ds.length-1];
+    }else if(type==='text'||type==='boolean'){
+      const cc=caseCanon(vals);c.groups=cc.groups;c.canon=cc.canon;
+      const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);c.top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+      if(type==='text'&&num+nl>0&&(num+nl)/nm>=.5)add('med',label,`${label}: mostly numbers, but not all`,`${nm-num-nl} of ${nm} values aren't numbers, for example ${[...vals.filter(v=>isNaN(toNum(v)))].slice(0,2).map(v=>`<q>${esc(v)}</q>`).join(', ')}.`,'Decide whether those are typos to fix by hand or a separate category, then convert.');
+    }
+    // issues for this column
+    if(type==='empty'){add('high',label,`${label} is completely empty`,`All ${n} rows are blank or a placeholder.`,'Drop the column.');return c}
+    if(miss){const pct=miss/n;add(pct>.3?'high':pct>.05?'med':'low',label,`${label}: ${miss} missing value${miss>1?'s':''} (${Math.round(pct*100)}%)`,
+      ph?`${ph} of them are written as text, like ${[...phEx].slice(0,3).map(v=>`<q>${esc(v)}</q>`).join(', ')}, which tools read as real values.`:'Blank cells.',
+      ph?'Turn the placeholder text into real missing values, then decide: fill, flag or leave blank.':'Decide: fill, flag or leave blank.')}
+    if(ws)add('low',label,`${label}: ${ws} value${ws>1?'s':''} with stray spaces`,`Extra spaces make <q>Delhi </q> and <q>Delhi</q> count as two different values.`,'Trim leading, trailing and repeated spaces.');
+    if(type==='number'&&nl)add('med',label,`${label}: ${nl} number${nl>1?'s':''} stored as text`,`Values like ${nlEx.map(v=>`<q>${esc(v)}</q>`).join(', ')} contain currency symbols, commas or %, so sums and averages skip them.`,'Strip the symbols and commas, then convert to numbers.');
+    if(c.bad.length&&type==='number')add('high',label,`${label}: ${c.bad.length>1?`${c.bad.length} values that aren't numbers`:'1 value that isn’t a number'}`,`For example ${c.bad.slice(0,3).map(v=>`<q>${esc(v)}</q>`).join(', ')}.`,'They become missing on conversion. Fix them at the source if they matter.');
+    if(type==='date'){const f=Object.keys(fm);
+      if(f.length>1)add('med',label,`${label}: ${f.length} different date formats`,`Found ${f.map(x=>`<q>${esc(x)}</q>`).join(', ')}.${amb?` ${amb} date${amb>1?'s':''} could be read either way; read as ${dayFirst?'day':'month'}-first (toggle above).`:''}`,'Convert all to one ISO format, YYYY-MM-DD.');
+      if(c.bad.length)add('high',label,`${label}: ${c.bad.length>1?`${c.bad.length} values that aren't valid dates`:'1 value that isn’t a valid date'}`,`For example ${c.bad.slice(0,3).map(v=>`<q>${esc(v)}</q>`).join(', ')}.`,'They become missing on conversion.')}
+    if(c.out.length)add('med',label,`${label}: ${c.out.length} outlier${c.out.length>1?'s':''}`,`${c.out.slice(0,3).map(fmt).join(', ')} ${c.out.length>1?'sit':'sits'} far outside the typical range (median ${fmt(c.med)}).`,'Check if it is real or a data-entry error. Flag it, don’t silently delete it.');
+    if(type==='text'&&c.groups.length)add('med',label,`${label}: same value, different spelling case`,`${c.groups.slice(0,2).map(g=>g.map(v=>`<q>${esc(v)}</q>`).join(' / ')).join('; ')}${c.groups.length>2?` and ${c.groups.length-2} more`:''}. Group-bys split these into separate rows.`,'Map each to its most common spelling.');
+    if(c.uniq===1&&miss===0&&n>1)add('low',label,`${label} has one value in every row`,`Always <q>${esc(c.ex[0])}</q>, so it adds no information.`,'Drop it unless you need it for joins or exports.');
+    return c;
+  });
+  // dataset-level
+  const keyOf=r=>r.map(norm).join('\u0001');const keys=rows.map(keyOf);const uniqRows=[...new Set(keys)];
+  const dup=n-uniqRows.length;
+  if(dup)add('high',null,`${dup} duplicate row${dup>1?'s':''}`,`Exact copies inflate counts and totals.`,'Drop the duplicates, keeping the first copy.');
+  const urows=[];{const s=new Set();rows.forEach((r,i)=>{if(!s.has(keys[i])){s.add(keys[i]);urows.push(r)}})}
+  cols.forEach((c,j)=>{if(!c.isKey||c.type==='empty')return;const cnt={};urows.forEach(r=>{const v=norm(r[j]);if(!NA.has(v.toLowerCase()))cnt[v]=(cnt[v]||0)+1});
+    const d=Object.entries(cnt).filter(e=>e[1]>1);c.dupKeys=d.length;
+    if(d.length)add('high',c.name,`${c.name}: ${d.length} ID${d.length>1?'s':''} used on different rows`,`${d.slice(0,3).map(e=>`<q>${esc(e[0])}</q>`).join(', ')} appear${d.length>1?'':'s'} on rows that aren't copies of each other.`,'Review these before any join. One may be a typo.')});
+  const badHead=head.filter(h=>h!==snake(h)).length;
+  if(badHead)add('low',null,`${badHead} column name${badHead>1?'s':''} need tidying`,`Spaces, capitals or symbols, as in ${head.filter(h=>h!==snake(h)).slice(0,2).map(h=>`<q>${esc(h)}</q>`).join(', ')}, make code awkward.`,'Rename to snake_case.');
+  const dh=head.map(h=>h.trim().toLowerCase()).filter((h,i,a)=>a.indexOf(h)!==i);
+  if(dh.length)add('high',null,`Repeated column name${dh.length>1?'s':''}`,`${[...new Set(dh)].map(h=>`<q>${esc(h)}</q>`).join(', ')} appear more than once.`,'Give each column a unique name.');
+  if(ragged)add('high',null,`${ragged} row${ragged>1?'s':''} with the wrong number of fields`,`Usually an unquoted comma inside a value. Short rows were padded, long ones cut.`,'Quote values that contain the delimiter, then re-export.');
+  const order={high:0,med:1,low:2};issues.sort((a,b)=>order[a.sev]-order[b.sev]);
+  const pen={high:8,med:4,low:1};const score=Math.max(0,100-issues.reduce((s,i)=>s+pen[i.sev],0));
+  const cells=n*W,missing=cols.reduce((s,c)=>s+c.miss,0);
+  return {name,delim,head,rows,cols,issues,score,n,W,dup,missing,cells,dayFirst};
+}
+
+function clean(A){
+  const keep=A.cols.map((c,j)=>[c,j]).filter(([c])=>c.type!=='empty');
+  const L={renamed:A.cols.filter((c,j)=>c.key!==A.head[j]).length,ws:0,ph:0,nums:0,badNum:0,dates:0,badDate:0,cased:0,bools:0};
+  A.cols.forEach(c=>{L.ws+=c.ws;L.ph+=c.ph});
+  let out=A.rows.map(r=>keep.map(([c,j])=>{
+    const v=norm(r[j]);if(NA.has(v.toLowerCase()))return '';
+    if(c.type==='number'){if(reNum.test(v))return String(+v);const s=numLike(v);if(s!==null){L.nums++;return String(+s)}L.badNum++;return ''}
+    if(c.type==='date'){const p=pdate(v,A.dayFirst);if(!p){L.badDate++;return ''}if(p.iso!==v)L.dates++;return p.iso}
+    if(c.type==='boolean'){const b=BOOL[v.toLowerCase()];if(b!==v)L.bools++;return b??''}
+    if(c.type==='text'&&c.groups.length){const k=c.canon.get(v.toLowerCase());if(k!==v){L.cased++;return k}}
+    return v}));
+  const before=out.length;const s=new Set();out=out.filter(r=>{const k=r.join('\u0001');if(s.has(k))return false;s.add(k);return true});
+  L.dupes=before-out.length;
+  const header=keep.map(([c])=>c.key);
+  const flagged=[];
+  keep.forEach(([c],k)=>{if(!c.out.length)return;
+    const nums=out.map(r=>r[k]===''?NaN:+r[k]);const sorted=nums.filter(x=>!isNaN(x)).sort((a,b)=>a-b);
+    const q1=quant(sorted,.25),q3=quant(sorted,.75),iqr=q3-q1;
+    header.push(`${c.key}_outlier`);let f=0;
+    out.forEach((r,i)=>{const o=!isNaN(nums[i])&&(nums[i]<q1-1.5*iqr||nums[i]>q3+1.5*iqr);if(o)f++;r.push(o?'True':'False')});
+    flagged.push([c.key,f])});
+  L.dropped=A.cols.filter(c=>c.type==='empty').map(c=>c.key);L.flagged=flagged;
+  const q=v=>/[",\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;
+  const csv=[header,...out].map(r=>r.map(q).join(',')).join('\n')+'\n';
+  return {header,rows:out,csv,L};
+}
+
+function pyScript(A){
+  const s=JSON.stringify;const C=A.cols;const out=[];
+  const file=A.name&&A.name!=='Pasted text'&&A.name!=='Messy sample'?A.name:'your_file.csv';
+  out.push('import pandas as pd','',
+    '# Read everything as text first so nothing is silently mis-typed',
+    `df = pd.read_csv(${s(file)}, dtype=str, keep_default_na=False${A.delim!==','?`, sep=${s(A.delim)}`:''})`,'',
+    '# Column names to snake_case',
+    'df.columns = (df.columns.str.strip().str.lower()',
+    '              .str.replace(r"[^a-z0-9]+", "_", regex=True).str.strip("_"))','',
+    '# Trim spaces and turn placeholder text into real missing values',
+    `NA = {${NA_PY.map(x=>s(x)).join(', ')}}`,
+    'df = df.apply(lambda s: s.str.strip().str.replace(r"\\s+", " ", regex=True))',
+    'df = df.mask(df.apply(lambda s: s.str.lower().isin(NA)))');
+  const empty=C.filter(c=>c.type==='empty');
+  if(empty.length)out.push('','# Completely empty columns',`df = df.drop(columns=[${empty.map(c=>s(c.key)).join(', ')}])`);
+  const nums=C.filter(c=>c.type==='number');
+  if(nums.length){out.push('','# Numbers: strip ₹, $, commas and %, then convert. Anything left over becomes NaN');
+    nums.forEach(c=>{const src=c.nl?`df[${s(c.key)}].str.replace(r"(?i)^rs\\.?\\s*|[₹$€£,%\\s]", "", regex=True)`:`df[${s(c.key)}]`;
+      out.push(`df[${s(c.key)}] = pd.to_numeric(${src}, errors="coerce")${c.int?'.astype("Int64")':''}${c.bad.length?`  # ${c.bad.length} bad value(s) -> NaN`:''}`)})}
+  const dates=C.filter(c=>c.type==='date');
+  if(dates.length){out.push('','# Dates in mixed formats to one datetime column.',
+    '# ISO dates are parsed on their own first: with dayfirst=True, pandas would',
+    '# otherwise misread 2026-11-02 as 11 February.',
+    'def parse_dates(s, dayfirst):',
+    '    s = s.str.replace(r"^(\\d{4})[/.](\\d{1,2})[/.](\\d{1,2})$", r"\\1-\\2-\\3", regex=True)',
+    '    iso = pd.to_datetime(s, format="%Y-%m-%d", errors="coerce")',
+    '    rest = pd.to_datetime(s.where(iso.isna()), format="mixed", dayfirst=dayfirst, errors="coerce")',
+    '    return iso.fillna(rest)','');
+    dates.forEach(c=>out.push(`df[${s(c.key)}] = parse_dates(df[${s(c.key)}], dayfirst=${A.dayFirst?'True':'False'})`))}
+  const bools=C.filter(c=>c.type==='boolean');
+  if(bools.length){out.push('','# Yes/no style columns to True/False','BOOL = {"true": True, "yes": True, "y": True, "t": True, "false": False, "no": False, "n": False, "f": False}');
+    bools.forEach(c=>out.push(`df[${s(c.key)}] = df[${s(c.key)}].str.lower().map(BOOL)`))}
+  const cased=C.filter(c=>c.type==='text'&&c.groups.length);
+  if(cased.length)out.push('','# Same value in different case: map each to its most common spelling','def unify_case(s):','    key = s.str.lower()','    canon = s.groupby(key).agg(lambda x: x.value_counts().idxmax())','    return key.map(canon)','',
+    `for col in [${cased.map(c=>s(c.key)).join(', ')}]:`,'    df[col] = unify_case(df[col])');
+  out.push('','# Exact duplicate rows','before = len(df)','df = df.drop_duplicates()','print(f"Removed {before - len(df)} duplicate rows")');
+  C.filter(c=>c.dupKeys).forEach(c=>out.push('',`# The same ${c.key} on different rows: review before any join`,`print(df[df.duplicated(${s(c.key)}, keep=False)].sort_values(${s(c.key)}))`));
+  const outl=C.filter(c=>c.out.length);
+  if(outl.length){out.push('','# Flag outliers with the 1.5 x IQR rule (kept, not deleted)');
+    outl.forEach(c=>out.push(`q1, q3 = df[${s(c.key)}].quantile([0.25, 0.75])`,'iqr = q3 - q1',
+      `df[${s(c.key+'_outlier')}] = ~df[${s(c.key)}].between(q1 - 1.5 * iqr, q3 + 1.5 * iqr) & df[${s(c.key)}].notna()`))}
+  C.filter(c=>c.uniq===1&&c.miss===0&&c.n>1).forEach(c=>out.push('',`# ${c.key} is the same in every row. Drop it if you don't need it:`,`# df = df.drop(columns=[${s(c.key)}])`));
+  out.push('','df.to_csv("cleaned.csv", index=False)','print(df.dtypes)');
+  return out.join('\n')+'\n';
+}
+
+const sevColor={high:'var(--coral)',med:'var(--amb)',low:'#7fd1a8'};
+const sevName={high:'High',med:'Medium',low:'Low'};
+let last=null,lastText=null,lastName=null;
+
+function render(A){
+  const R=clean(A);last={A,R};
+  $('src').textContent=`${A.name} · ${A.delim==='\t'?'tab':A.delim===','?'comma':`"${A.delim}"`}-separated`;
+  $('score').textContent=A.score;$('ptr').style.left=A.score+'%';
+  $('label').textContent=A.score>=85?'Healthy. A light tidy-up is enough.':A.score>=60?'Needs a clean before analysis.':'Not safe to analyse yet.';
+  const figs=[[fmt(A.n),'rows'],[A.W,'columns'],[A.dup,'duplicate rows'],[`${Math.round(A.missing/A.cells*100)}%`,'cells missing']];
+  $('figs').innerHTML=figs.map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  const cnt={high:0,med:0,low:0};A.issues.forEach(i=>cnt[i.sev]++);const mx=Math.max(1,...Object.values(cnt));
+  $('sev').innerHTML=Object.keys(cnt).map(k=>`<div><span>${sevName[k]}</span><i style="width:${cnt[k]/mx*100}%;background:${sevColor[k]};min-width:${cnt[k]?8:0}px"></i><em>${cnt[k]}</em></div>`).join('');
+  const affected=new Set(A.issues.filter(i=>i.col).map(i=>i.col)).size;
+  $('dxTitle').textContent=A.issues.length?`${A.issues.length} problem${A.issues.length>1?'s':''} found${affected?` across ${affected} column${affected>1?'s':''}`:''}`:'No problems found';
+  $('dxSub').textContent=A.issues.length?'Most serious first. Every fix below is already in the script and the cleaned CSV.':'This file looks analysis-ready.';
+  $('issues').innerHTML=A.issues.length?A.issues.map(i=>`<li class="s-${i.sev}"><span class="chip">${sevName[i.sev]}</span><h3>${esc(i.title)}</h3><p>${i.detail}</p><p class="fix">Fix: ${esc(i.fix)}</p></li>`).join(''):'<li class="ok">Nothing to fix. Types are consistent, nothing is duplicated and nothing is missing.</li>';
+  $('coltab').tBodies[0].innerHTML=A.cols.map(c=>{
+    let sum='';
+    if(c.type==='number'&&c.min!=null)sum=`min ${fmt(c.min)} · median ${fmt(c.med)} · max ${fmt(c.max)}`;
+    else if(c.type==='date'&&c.first)sum=`${c.first} to ${c.last}`;
+    else if(c.top)sum=`most common: ${esc(c.top[0])} (${c.top[1]})`;
+    if(c.isKey)sum+=sum?' · ID column':'ID column';
+    const p=c.n?c.miss/c.n:0;
+    return `<tr><td><b>${esc(c.name)}</b></td><td><span class="ty">${c.type}</span></td><td><span class="mb"><i><s style="width:${p*100}%"></s></i>${c.miss} (${Math.round(p*100)}%)</span></td><td>${fmt(c.uniq)}</td><td>${sum}</td><td class="ex">${c.ex.map(esc).join(', ')}</td></tr>`}).join('');
+  $('py').textContent=pyScript(A);
+  const L=R.L;const log=[
+    [L.renamed,'column names changed to snake_case'],[L.ws,'values trimmed of stray spaces'],[L.ph,'placeholders like N/A made truly blank'],
+    [L.nums,'numbers freed from ₹, commas or %'],[L.badNum,'non-numbers blanked in number columns'],[L.dates,'dates converted to YYYY-MM-DD'],[L.badDate,'invalid dates blanked'],
+    [L.bools,'yes/no values set to True/False'],[L.cased,'values unified to one spelling'],[L.dropped.length,`empty column${L.dropped.length>1?'s':''} dropped${L.dropped.length?`: ${L.dropped.join(', ')}`:''}`],
+    [L.dupes,'duplicate rows removed'],...L.flagged.map(([k,f])=>[f,`outlier${f>1?'s':''} flagged in ${k}_outlier`])].filter(x=>x[0]);
+  $('log').innerHTML=log.length?log.map(([n,t])=>`<li><b>${n}</b><span>${esc(t)}</span></li>`).join(''):'<li><b>0</b><span>changes needed</span></li>';
+  const show=R.rows.slice(0,8);
+  $('prev').innerHTML=`<thead><tr>${R.header.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${show.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('prevNote').textContent=`Showing ${show.length} of ${fmt(R.rows.length)} cleaned rows.`;
+}
+
+function run(text,name){
+  $('err').hidden=true;
+  try{lastText=text;lastName=name;render(analyse(text,$('dayfirst').checked,name))}
+  catch(e){$('err').textContent=e.message||'Could not read that file.';$('err').hidden=false}
+}
+function readFile(f){
+  if(!f)return;if(f.size>50*1024*1024){$('err').textContent='That file is over 50 MB. Try a sample of it.';$('err').hidden=false;return}
+  const r=new FileReader();r.onload=()=>run(String(r.result),f.name);r.onerror=()=>{$('err').textContent='Could not read that file.';$('err').hidden=false};r.readAsText(f);
+}
+async function copy(text,btn){
+  const old=btn.textContent;
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}
+  catch{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();btn.textContent=ok?'Copied':'Copy blocked here'}
+  setTimeout(()=>btn.textContent=old,1600);
+}
+
+$('pick').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>readFile(e.target.files[0]));
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
+$('run').addEventListener('click',()=>{const t=$('paste').value;if(!t.trim()){$('err').textContent='Paste some CSV text first.';$('err').hidden=false;return}run(t,'Pasted text')});
+$('sample').addEventListener('click',()=>{$('paste').value=SAMPLE;run(SAMPLE,'Messy sample')});
+$('dayfirst').addEventListener('change',()=>{if(lastText)run(lastText,lastName)});
+$('copyPy').addEventListener('click',e=>last&&copy($('py').textContent,e.currentTarget));
+$('copyCsv').addEventListener('click',e=>last&&copy(last.R.csv,e.currentTarget));
+
+$('paste').value=SAMPLE;run(SAMPLE,'Messy sample');
+window.__csvDoctor={analyse,clean,pyScript};
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea,#dayfirst').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
