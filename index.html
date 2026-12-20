@@ -4,92 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CSV Doctor</title>
-<meta name="claude:search" content="CSV Doctor is a data-quality checker for CSV files that runs entirely in the browser. Drop in or paste a CSV and it diagnoses missing values, duplicate rows and keys, mixed date formats, numbers stored as text, inconsistent casing and outliers, then gives a health score, a ready-to-run pandas cleaning script and a cleaned CSV to copy. Deep green header with a large score readout above a white report. Similar to a data profiling or data cleaning tool.">
+<meta name="claude:search" content="CSV Doctor is a data-quality checker for CSV files that runs entirely in the browser. Upload or paste a CSV to get a health score, a filterable list of problems such as missing values, duplicates, mixed date formats, numbers stored as text, inconsistent casing and outliers, column profiles with histograms, a before-and-after view of the cleaned data and a ready-to-run pandas cleaning script. Deep green product page with a score ring. Similar to a data profiling or data cleaning tool.">
+<meta name="description" content="Find and fix data problems in any CSV. Health score, column profiles, a cleaned file and a ready-to-run pandas script, all in your browser. Nothing is uploaded.">
+<meta property="og:title" content="CSV Doctor: find and fix data problems in any CSV">
+<meta property="og:description" content="Health score, column profiles, a cleaned file and a ready-to-run pandas script. Runs in your browser; nothing is uploaded.">
+<meta property="og:image" content="https://csv-doctor-eight.vercel.app/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#00463c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2300463c'/%3E%3Cpath d='M6 17h5l2.5-6 4 11 2.5-5H26' fill='none' stroke='%23e6f5c8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--amb:#e09b2d;--bg:light-dark(#ffffff,#0e1715);--ink:light-dark(#12201d,#e7eee9);--mut:light-dark(#56665f,#9aaca5);--line:light-dark(#dde5e0,#243430);--soft:light-dark(#f1f6f2,#152320)}
+:root{color-scheme:light dark;--g:#00463c;--g2:#00302a;--g3:#0b5a4d;--lime:#e6f5c8;--coral:#ff6f59;--amb:#e5a031;--mint:#7fd1a8;--bg:light-dark(#ffffff,#0d1614);--ink:light-dark(#11201c,#e6eee9);--mut:light-dark(#5a6a64,#97aaa2);--line:light-dark(#e1e8e4,#22322e);--soft:light-dark(#f3f7f4,#131f1c);--card:light-dark(#ffffff,#101b18);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
-h2{font-size:clamp(26px,3.2vw,36px)}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+html,body{margin:0}html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-0.01em}
+h2{font-size:clamp(26px,3.2vw,34px)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
-button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:var(--g);color:#fff}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:var(--g);color:#fff}
+button svg,a svg{width:18px;height:18px;flex:none}
+.sec{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
-<header class="band hero">
+<nav class="nav">
 <style>
-.hero{background:var(--g);color:#fff}
-.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
-@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}}
-.hero h1{font-size:clamp(38px,5vw,52px)}
-.lede{color:var(--lime);max-width:46ch;margin:12px 0 22px;font-size:17px}
-.drop{border:2px dashed #ffffff50;border-radius:14px;padding:16px;background:#ffffff0c;display:grid;gap:12px}
-.drop.over{border-color:var(--lime);background:#ffffff1f}
-.drop .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.drop .hint{color:#d6e6df;font-size:14px}
+.nav{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;border-bottom:1px solid #ffffff1c;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.nav .in{display:flex;align-items:center;gap:20px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 19px "Inter Tight",Inter,sans-serif;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.nav a.l{color:#cfe2da;text-decoration:none;font-size:15px;font-weight:500;padding:8px 2px}
+.nav a.l:hover{color:#fff}
+.gh{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff40}
+.gh:hover{background:#ffffff14}
+@media(max-width:700px){.nav a.l{display:none}}
+</style>
+<div class="in">
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#e6f5c8"/><path d="M6 17h5l2.5-6 4 11 2.5-5H26" fill="none" stroke="#00463c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>CSV Doctor</a>
+  <a class="l" href="#report">Report</a><a class="l" href="#columns">Columns</a><a class="l" href="#fix">Fix</a>
+  <a class="gh" href="https://github.com/J0yprajwith/csv-doctor" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+</div>
+</nav>
+
+<header class="band hero" id="top">
+<style>
+.hero{background:var(--g);color:#fff;padding-top:clamp(28px,4vw,56px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:920px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,4.6vw,52px);max-width:15ch}
+.lede{color:#cfe2da;max-width:48ch;margin:14px 0 24px;font-size:17px}
+.drop{display:grid;justify-items:center;text-align:center;gap:6px;padding:30px 18px;border:2px dashed #ffffff4d;border-radius:16px;background:#ffffff0a;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{border-color:var(--lime);background:#ffffff17}
+.drop svg{width:40px;height:40px;color:var(--lime);margin-bottom:4px}
+.drop b{font:600 18px "Inter Tight",Inter,sans-serif}
+.drop span{color:#bcd6cc;font-size:14px}
+.drop u{color:var(--lime);text-underline-offset:3px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .hero button{background:var(--lime);color:var(--g)}
-.hero button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff60}
-textarea{width:100%;min-height:110px;resize:vertical;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;border:0;background:#002e27;color:#e9f3ee}
-textarea::placeholder{color:#8fb3a8}
-.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px;color:#d6e6df}
-.chk input{width:20px;height:20px;accent-color:var(--coral)}
-.err{color:#ffd2ca;font-weight:600;margin:0}
-.verdict{background:#002e27;border-radius:16px;padding:clamp(18px,3vw,28px)}
-.src{margin:0;color:#b9d2c9;font-size:14px;overflow-wrap:anywhere}
-.score{display:flex;align-items:baseline;gap:6px;margin-top:6px}
-.score b{font:700 clamp(72px,11vw,120px)/0.9 "Inter Tight",Inter,sans-serif;letter-spacing:-0.03em}
-.score small{font-size:22px;color:#b9d2c9}
-.label{font:600 20px/1.25 "Inter Tight",Inter,sans-serif;margin:8px 0 14px;color:var(--lime)}
-.scale{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--coral) 0 60%,var(--amb) 60% 85%,#7fd1a8 85%)}
-.scale i{position:absolute;top:-6px;width:4px;height:22px;background:#fff;border-radius:2px;transform:translateX(-2px);transition:left .5s}
-.ticks{position:relative;height:20px;font-size:13px;color:#9fbcb2;margin-top:6px}.ticks span{position:absolute;transform:translateX(-50%)}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 0;padding-top:16px;border-top:1px solid #ffffff25}
-@media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.figs div{display:grid}
-.figs b{font:700 26px/1.1 "Inter Tight",Inter,sans-serif}
-.figs span{font-size:13px;color:#b9d2c9}
-.sev{display:grid;gap:6px;margin-top:16px}
-.sev div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px}
-.sev i{display:block;height:8px;border-radius:4px}
-.sev em{font-style:normal;text-align:end;font-weight:600}
+.hero button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff55}
+.hero button.ghost:hover{background:#ffffff12}
+#pastePanel{margin-top:12px;display:grid;gap:10px}#pastePanel[hidden]{display:none}
+textarea{width:100%;min-height:140px;resize:vertical;font:13.5px/1.5 var(--mono);padding:12px 14px;border-radius:12px;border:1px solid #ffffff26;background:var(--g2);color:#e9f3ee}
+textarea::placeholder{color:#7fa498}
+.opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;margin-top:16px}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:#d6e6df;min-height:44px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{width:40px;height:24px;border-radius:12px;background:#ffffff33;position:relative;flex:none;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked+i{background:var(--coral)}
+.switch input:checked+i::after{transform:translateX(16px)}
+.switch input:focus-visible+i{outline:3px solid var(--lime);outline-offset:2px}
+.priv{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#bcd6cc;margin:0}
+.priv svg{width:16px;height:16px;color:var(--mint)}
+.err{color:#ffd2ca;font-weight:600;margin:10px 0 0}
 </style>
 <div class="in">
   <div>
-    <h1>CSV Doctor</h1>
-    <p class="lede">Drop in a messy CSV. Get a diagnosis, a pandas script that fixes it, and a clean file. Everything runs in your browser and nothing is uploaded.</p>
-    <div class="drop" id="drop">
-      <div class="row">
-        <button id="pick" type="button">Choose a CSV file</button>
-        <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
-        <span class="hint">or drop one here, or paste below</span>
-      </div>
-      <textarea id="paste" spellcheck="false" placeholder="order_id,city,amount&#10;1001,Delhi,1250"></textarea>
-      <div class="row">
-        <button id="run" type="button">Analyse pasted text</button>
-        <button id="sample" type="button" class="ghost">Load messy sample</button>
-      </div>
-      <label class="chk"><input type="checkbox" id="dayfirst" checked> Dates are day-first (03/11/2026 means 3 November)</label>
-      <p class="err" id="err" hidden></p>
+    <h1>Find and fix data problems in any CSV</h1>
+    <p class="lede">Get a health score, a ranked list of issues, a cleaned file and a pandas script written for your data, in seconds.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a CSV file, or drop one here">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>
+      <b>Drop a CSV file here</b>
+      <span>or <u>browse your files</u> · CSV, TSV or TXT, up to 50 MB</span>
     </div>
+    <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+    <div class="acts">
+      <button id="sample" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg>Try a messy sample</button>
+      <button id="pasteToggle" type="button" class="ghost" aria-expanded="false" aria-controls="pastePanel">Paste CSV text</button>
+    </div>
+    <div id="pastePanel" hidden>
+      <textarea id="paste" spellcheck="false" placeholder="order_id,city,amount&#10;1001,Delhi,1250&#10;1002,mumbai,&quot;₹860&quot;"></textarea>
+      <div><button id="run" type="button">Analyse text</button></div>
+    </div>
+    <div class="opts">
+      <label class="switch"><input type="checkbox" id="dayfirst" checked><i></i>Day-first dates (03/11 = 3 Nov)</label>
+      <p class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs in your browser. Nothing is uploaded.</p>
+    </div>
+    <p class="err" id="err" hidden></p>
   </div>
-  <div class="verdict" aria-live="polite">
-    <p class="src" id="src">No file yet</p>
-    <div class="score"><b id="score">–</b><small>/100</small></div>
-    <p class="label" id="label"></p>
-    <div class="scale"><i id="ptr" style="left:0%"></i></div>
-    <div class="ticks"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:85%">85</span><span style="left:100%">100</span></div>
+
+  <div class="rep" aria-live="polite">
+  <style>
+  .rep{background:var(--g2);border-radius:20px;padding:clamp(18px,2.6vw,28px);box-shadow:0 24px 60px -30px #00000080,inset 0 0 0 1px #ffffff14}
+  .fc{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #ffffff1f}
+  .fc>svg{width:36px;height:36px;padding:8px;border-radius:10px;background:#ffffff12;color:var(--lime);flex:none}
+  .fc div{display:grid;margin-right:auto}
+  .fc b{font-weight:600;overflow-wrap:anywhere}
+  .fc span{font-size:13px;color:#9fbcb2}
+  .rep button.sm{min-height:40px;font-size:14px;padding:0 12px;background:#ffffff14;color:#fff}
+  .rep button.sm:hover{background:#ffffff22}
+  .gauge{display:flex;align-items:center;gap:clamp(16px,3vw,28px);margin:20px 0 18px}
+  .ring{position:relative;width:clamp(120px,15vw,148px);flex:none}
+  .ring svg{display:block;width:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:10}
+  .ring .bg{stroke:#ffffff1a}
+  .ring .arc{stroke-linecap:round;transition:stroke-dashoffset .7s ease,stroke .3s}
+  .ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring b{font:700 clamp(38px,4.6vw,48px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-0.03em}
+  .ring small{font-size:13px;color:#9fbcb2}
+  .verdict b{display:block;font:600 21px/1.2 "Inter Tight",Inter,sans-serif;color:var(--lime)}
+  .verdict p{margin:6px 0 0;color:#bcd6cc;font-size:15px}
+  .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .figs div{display:grid;background:#ffffff0c;border-radius:12px;padding:10px 12px}
+  .figs b{font:700 22px/1.15 "Inter Tight",Inter,sans-serif}
+  .figs span{font-size:13px;color:#9fbcb2}
+  .sev{display:grid;gap:8px;margin-top:18px}
+  .sev div{display:grid;grid-template-columns:5.2em minmax(0,1fr) 1.8em;gap:12px;align-items:center;font-size:14px;color:#d6e6df}
+  .sev i{display:block;height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}
+  .sev i s{display:block;height:100%;border-radius:4px;transition:width .5s}
+  .sev em{font-style:normal;text-align:end;font-weight:600;color:#fff}
+  </style>
+    <div class="fc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
+      <div><b id="fname">No file yet</b><span id="fmeta">Choose a file or try the sample</span></div>
+      <button id="copyRep" type="button" class="sm" title="Copy this report as Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy report</button>
+    </div>
+    <div class="gauge">
+      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="arc" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke="#7fd1a8"/></svg><div><b id="score">–</b><small>out of 100</small></div></div>
+      <div class="verdict"><b id="label">Waiting for data</b><p id="labelSub"></p></div>
+    </div>
     <div class="figs" id="figs"></div>
     <div class="sev" id="sev"></div>
   </div>
@@ -97,86 +162,145 @@ textarea::placeholder{color:#8fb3a8}
 </header>
 
 <main>
-<section class="band" id="diagnosis">
+<section class="band" id="report">
 <style>
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;margin-bottom:22px}
-.head p{margin:6px 0 0;color:var(--mut);max-width:60ch}
-.issues{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
-.issues li{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px;align-content:start}
-.issues h3{font-size:18px;line-height:1.25}
-.issues p{margin:0;font-size:15px}
-.issues .fix{color:var(--mut)}
-.chip{justify-self:start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
-.s-high .chip{background:var(--coral);color:#3a0c04}
-.s-med .chip{background:var(--amb);color:#3a2300}
-.s-low .chip{background:var(--soft);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
-.s-high{border-color:var(--coral)!important}
-.ok{padding:22px;border-radius:14px;background:var(--soft);font-size:17px}
-q{quotes:'"' '"';font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--soft);padding:0 4px;border-radius:4px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 24px;margin-bottom:20px}
+.head p{margin:8px 0 0;color:var(--mut);max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:600;background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.chip em{font-style:normal;opacity:.65;font-weight:500}
+.colf{display:none;align-items:center;gap:8px;margin:-6px 0 16px;font-size:14px;color:var(--mut)}
+.colf.on{display:flex}
+.colf button{min-height:36px;padding:0 12px;font-size:14px;background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.iss{display:grid;gap:10px}
+.it{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.it summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;min-height:56px}
+.it summary::-webkit-details-marker{display:none}
+.it summary h3{font:600 16.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:0}
+.it summary h3 span{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-top:2px}
+.it summary svg{width:18px;height:18px;color:var(--mut);transition:transform .2s}
+.it[open] summary svg{transform:rotate(180deg)}
+.dot{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.s-high .dot{background:#ff6f5922;color:light-dark(#c4361f,#ff8c79)}
+.s-med .dot{background:#e5a03124;color:light-dark(#9a6408,#f0b75a)}
+.s-low .dot{background:var(--soft);color:var(--mut)}
+.it .body{padding:0 16px 16px;display:grid;gap:10px;margin-left:clamp(0px,7vw,84px)}
+.it .body p{margin:0}
+.fix{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+.fix b{font-weight:600;color:var(--g);white-space:nowrap}
+:root[data-theme=dark] .fix b{color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fix b{color:var(--mint)}}
+.ok{padding:24px;border-radius:14px;background:var(--soft);font-size:17px}
+q{quotes:none;font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);white-space:pre-wrap}
 </style>
 <div class="in">
-  <div class="head"><div><h2 id="dxTitle">Diagnosis</h2><p id="dxSub"></p></div></div>
-  <ul class="issues" id="issues"></ul>
+  <div class="head">
+    <div><h2 id="dxTitle">Report</h2><p id="dxSub">Most serious first. Every fix is already applied in the cleaned data and the script below.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter issues by severity"></div>
+  </div>
+  <div class="colf" id="colf">Showing issues for <b id="colfName"></b><button type="button" id="colfClear">Show all</button></div>
+  <div class="iss" id="issues"></div>
 </div>
 </section>
 
 <section class="band" id="columns" style="background:var(--soft)">
 <style>
+.tw{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 8px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:start;font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:2px solid var(--line)}
-td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
-td b{font-weight:600}
-.ty{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
-.mb{display:flex;gap:8px;align-items:center;white-space:nowrap}
-.mb i{display:block;width:70px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+th{text-align:start;font-size:13px;font-weight:600;color:var(--mut);padding:12px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+.cn{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.cn:hover{text-decoration-color:currentColor}
+.cn:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:4px}
+.ty{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.ty.number{color:light-dark(#1d5fa8,#8fbcf0)}.ty.date{color:light-dark(#7a3fb0,#c7a2ec)}.ty.text{color:light-dark(#00634f,#7fd1a8)}.ty.boolean{color:light-dark(#9a6408,#f0b75a)}.ty.empty{color:var(--mut)}
+.mb{display:flex;gap:10px;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mb i{display:block;width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
 .mb i s{display:block;height:100%;background:var(--coral)}
-.ex{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.hist{display:inline-flex;align-items:end;gap:2px;height:28px;width:120px;vertical-align:middle;margin-right:10px}
+.hist i{flex:1;background:var(--g);opacity:.75;border-radius:2px 2px 0 0;min-height:2px}
+:root[data-theme=dark] .hist i{background:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hist i{background:var(--mint)}}
+.sum{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sum b{color:var(--ink);font-weight:600}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:#ff6f5922;color:light-dark(#c4361f,#ff8c79);white-space:nowrap}
+.badge.ok{background:#7fd1a82e;color:light-dark(#00634f,#7fd1a8)}
 </style>
 <div class="in">
-  <div class="head"><div><h2>Column profiles</h2><p>What each column holds once placeholder values like <q>N/A</q> are counted as missing.</p></div></div>
-  <table class="stack" id="coltab"><thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Distinct</th><th>Summary</th><th>Examples</th></tr></thead><tbody></tbody></table>
+  <div class="head"><div><h2>Column profiles</h2><p>Types are inferred after placeholder values like <q>N/A</q> are counted as missing. Select a column to see only its issues.</p></div></div>
+  <div class="tw"><table class="stack" id="coltab"><thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Distinct</th><th>Distribution</th><th>Issues</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
 
 <section class="band" id="fix">
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.bar h3{font-size:20px}
-pre{margin:0;background:#06231e;color:#dff0e8;border-radius:12px;padding:16px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:620px}
-.log{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px}
-.log li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:baseline}
-.log b{font:700 20px "Inter Tight",Inter,sans-serif;color:var(--g);text-align:end}
-:root[data-theme=dark] .log b{color:var(--lime)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .log b{color:var(--lime)}}
-.prev{border:1px solid var(--line);border-radius:12px}
-.prev table{font-size:13px}
-.prev td,.prev th{padding:6px 10px;white-space:nowrap}
-.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.stats span{display:inline-flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:99px;background:var(--soft);font-size:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.stats b{font:700 16px "Inter Tight",Inter,sans-serif;color:var(--g)}
+:root[data-theme=dark] .stats b{color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stats b{color:var(--mint)}}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.tabbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 0;border-bottom:1px solid var(--line);background:var(--soft)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{background:transparent;color:var(--mut);border-radius:10px 10px 0 0;padding:0 16px;white-space:nowrap;box-shadow:none;margin-bottom:-1px;border:1px solid transparent}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink);border-color:var(--line);border-bottom-color:var(--card)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
+.tools button{min-height:40px;font-size:14px;padding:0 12px}
+.pane{padding:0}
+.grid{max-height:520px;overflow:auto}
+.grid table{font-size:13.5px;font-variant-numeric:tabular-nums}
+.grid th{position:sticky;top:0;background:var(--card);z-index:1;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+.grid td{padding:8px 12px;white-space:nowrap;vertical-align:top}
+.grid td.rn,.grid th.rn{color:var(--mut);text-align:end;font-size:12.5px;width:1%}
+.grid td.chg{background:light-dark(#e6f5c8,#1f3b1f)}
+.grid td.blk{background:light-dark(#ffe2dc,#3d1f19)}
+.grid td.out{background:light-dark(#fbe6bf,#3b2c10);font-weight:600}
+.grid tr.rm td{text-decoration:line-through;color:var(--mut);background:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+pre.code{margin:0;padding:18px 20px;max-height:560px;background:#06221d;color:#dbece4;font:13.5px/1.65 var(--mono);tab-size:4}
+.code .c{color:#7f9e93;font-style:italic}.code .s{color:#e6f5c8}.code .k{color:#ff9b88}.code .n{color:#f0b75a}
+.note{font-size:13px;color:var(--mut);margin:10px 2px 0}
 </style>
 <div class="in">
-  <div class="head"><div><h2>Fix it</h2><p>Run the script on your own copy, or take the cleaned CSV straight from here. Outliers are flagged in a new column, never deleted.</p></div></div>
-  <div class="two">
-    <div>
-      <div class="bar"><h3>pandas cleaning script</h3><button id="copyPy" type="button">Copy script</button></div>
-      <pre><code id="py"></code></pre>
-      <p class="note">Needs pandas 2.0 or newer for mixed-format dates.</p>
+  <div class="head"><div><h2>Fix it</h2><p>Compare your data before and after the clean, then take the cleaned file or the script. Outliers are flagged in a new column, never deleted.</p></div></div>
+  <div class="stats" id="log"></div>
+  <div class="panel">
+    <div class="tabbar">
+      <div class="tabs" role="tablist" aria-label="Output">
+        <button class="tab" role="tab" id="t-clean" aria-selected="true" aria-controls="pane">Cleaned data</button>
+        <button class="tab" role="tab" id="t-orig" aria-selected="false" aria-controls="pane">Original data</button>
+        <button class="tab" role="tab" id="t-py" aria-selected="false" aria-controls="pane">pandas script</button>
+      </div>
+      <div class="tools">
+        <button id="copyOut" type="button" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy CSV</span></button>
+        <button id="dlOut" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Download</span></button>
+      </div>
     </div>
-    <div>
-      <div class="bar"><h3>What the clean changed</h3><button id="copyCsv" type="button">Copy cleaned CSV</button></div>
-      <ul class="log" id="log"></ul>
-      <div class="prev scroll"><table id="prev"></table></div>
-      <p class="note" id="prevNote"></p>
-    </div>
+    <div class="pane" id="pane" role="tabpanel"></div>
   </div>
+  <p class="note" id="paneNote"></p>
 </div>
 </section>
 </main>
 
-<footer class="band" style="background:var(--g);color:#d6e6df;padding-block:22px">
-  <div class="in" style="font-size:14px">CSV Doctor reads your file with JavaScript on this page. No data leaves your device. The sample is made-up order data.</div>
+<footer class="band foot">
+<style>
+.foot{background:var(--g);color:#cfe2da;padding-block:28px}
+.foot .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font-size:14px}
+.foot a{color:#fff;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 12px 30px -12px #0008;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="in">
+  <span>CSV Doctor reads your file with JavaScript on this page. No data leaves your device. The sample is made-up order data.</span>
+  <span>Built by Kallepally Joy Prajwith · <a href="https://github.com/J0yprajwith/csv-doctor" rel="noopener">Source on GitHub</a></span>
+</div>
 </footer>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 {
@@ -207,9 +331,11 @@ const SAMPLE=`Order ID,Customer Name, City ,Order Date,Amount,Status,Rating,Curr
 1014,Lakshmi V,Chennai,2026-11-12,990,Cancelled,1,INR,
 `;
 
+/* ---------- parsing and type detection ---------- */
 const snake=h=>h.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 const numLike=v=>{const s=v.replace(/^rs\.?\s*/i,'').replace(/[₹$€£,\s%]/g,'');return s!==v&&reNum.test(s)?s:null};
 const toNum=v=>reNum.test(v)?+v:(numLike(v)!==null?+numLike(v):NaN);
+const norm=v=>v.trim().replace(/\s+/g,' ');
 
 function detectDelim(text){
   const line=text.split(/\r?\n/).find(l=>l.trim())||'';const c={',':0,';':0,'\t':0,'|':0};let q=false;
@@ -247,8 +373,9 @@ function caseCanon(vals){
   g.forEach((m,k)=>{let best=null,bc=-1;m.forEach((c,v)=>{if(c>bc){best=v;bc=c}});canon.set(k,best);if(m.size>1)groups.push([...m.keys()])});
   return {canon,groups};
 }
-const norm=v=>v.trim().replace(/\s+/g,' ');
+const qv=v=>`<q>${esc(v)}</q>`;
 
+/* ---------- analysis ---------- */
 function analyse(text,dayFirst,name){
   const delim=detectDelim(text);const all=parse(text,delim);
   if(all.length<2)throw new Error('I need a header row and at least one data row.');
@@ -276,76 +403,81 @@ function analyse(text,dayFirst,name){
       const nums=vals.map(toNum);c.bad=vals.filter((v,i)=>isNaN(nums[i]));
       const s=nums.filter(x=>!isNaN(x)).sort((a,b)=>a-b);c.int=s.every(Number.isInteger);
       if(s.length){c.min=s[0];c.max=s[s.length-1];c.med=quant(s,.5);c.mean=s.reduce((a,b)=>a+b,0)/s.length}
-      if(s.length>=8&&!c.isKey){const q1=quant(s,.25),q3=quant(s,.75),iqr=q3-q1;c.out=[...new Set(s.filter(x=>x<q1-1.5*iqr||x>q3+1.5*iqr))]}
+      let lo=-Infinity,hi=Infinity;
+      if(s.length>=8&&!c.isKey){const q1=quant(s,.25),q3=quant(s,.75),iqr=q3-q1;lo=q1-1.5*iqr;hi=q3+1.5*iqr;c.out=[...new Set(s.filter(x=>x<lo||x>hi))]}
+      const inr=s.filter(x=>x>=lo&&x<=hi);
+      if(inr.length>1){const a=inr[0],b=inr[inr.length-1],B=12;c.hist=Array(B).fill(0);inr.forEach(x=>{c.hist[b===a?0:Math.min(B-1,Math.floor((x-a)/(b-a)*B))]++})}
     }else if(type==='date'){
       const ds=[];vals.forEach(v=>{const p=pdate(v,dayFirst);if(p)ds.push(p.iso);else c.bad.push(v)});ds.sort();c.first=ds[0];c.last=ds[ds.length-1];
     }else if(type==='text'||type==='boolean'){
       const cc=caseCanon(vals);c.groups=cc.groups;c.canon=cc.canon;
-      const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);c.top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
-      if(type==='text'&&num+nl>0&&(num+nl)/nm>=.5)add('med',label,`${label}: mostly numbers, but not all`,`${nm-num-nl} of ${nm} values aren't numbers, for example ${[...vals.filter(v=>isNaN(toNum(v)))].slice(0,2).map(v=>`<q>${esc(v)}</q>`).join(', ')}.`,'Decide whether those are typos to fix by hand or a separate category, then convert.');
+      const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);c.tops=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      if(type==='text'&&num+nl>0&&(num+nl)/nm>=.5)add('med',label,`${label}: mostly numbers, but not all`,`${nm-num-nl} of ${nm} values aren't numbers, for example ${vals.filter(v=>isNaN(toNum(v))).slice(0,2).map(qv).join(', ')}.`,'Decide whether those are typos to fix by hand or a separate category, then convert.');
     }
-    // issues for this column
     if(type==='empty'){add('high',label,`${label} is completely empty`,`All ${n} rows are blank or a placeholder.`,'Drop the column.');return c}
     if(miss){const pct=miss/n;add(pct>.3?'high':pct>.05?'med':'low',label,`${label}: ${miss} missing value${miss>1?'s':''} (${Math.round(pct*100)}%)`,
-      ph?`${ph} of them are written as text, like ${[...phEx].slice(0,3).map(v=>`<q>${esc(v)}</q>`).join(', ')}, which tools read as real values.`:'Blank cells.',
-      ph?'Turn the placeholder text into real missing values, then decide: fill, flag or leave blank.':'Decide: fill, flag or leave blank.')}
-    if(ws)add('low',label,`${label}: ${ws} value${ws>1?'s':''} with stray spaces`,`Extra spaces make <q>Delhi </q> and <q>Delhi</q> count as two different values.`,'Trim leading, trailing and repeated spaces.');
-    if(type==='number'&&nl)add('med',label,`${label}: ${nl} number${nl>1?'s':''} stored as text`,`Values like ${nlEx.map(v=>`<q>${esc(v)}</q>`).join(', ')} contain currency symbols, commas or %, so sums and averages skip them.`,'Strip the symbols and commas, then convert to numbers.');
-    if(c.bad.length&&type==='number')add('high',label,`${label}: ${c.bad.length>1?`${c.bad.length} values that aren't numbers`:'1 value that isn’t a number'}`,`For example ${c.bad.slice(0,3).map(v=>`<q>${esc(v)}</q>`).join(', ')}.`,'They become missing on conversion. Fix them at the source if they matter.');
+      ph?`${ph} of them ${ph>1?'are':'is'} written as text, like ${[...phEx].slice(0,3).map(qv).join(', ')}, which most tools read as a real value.`:'Blank cells.',
+      ph?'Turn the placeholder text into real missing values, then decide: fill, flag or leave blank.':'Decide whether to fill, flag or leave them blank.')}
+    if(ws)add('low',label,`${label}: ${ws} value${ws>1?'s':''} with stray spaces`,`Extra spaces make ${qv('Delhi ')} and ${qv('Delhi')} count as two different values.`,'Trim leading, trailing and repeated spaces.');
+    if(type==='number'&&nl)add('med',label,`${label}: ${nl} number${nl>1?'s':''} stored as text`,`Values like ${nlEx.map(qv).join(', ')} contain currency symbols, commas or %, so sums and averages skip them.`,'Strip the symbols and commas, then convert to numbers.');
+    if(c.bad.length&&type==='number')add('high',label,`${label}: ${c.bad.length>1?`${c.bad.length} values that aren't numbers`:'1 value that isn’t a number'}`,`For example ${c.bad.slice(0,3).map(qv).join(', ')}.`,'These become missing on conversion. Fix them at the source if they matter.');
     if(type==='date'){const f=Object.keys(fm);
-      if(f.length>1)add('med',label,`${label}: ${f.length} different date formats`,`Found ${f.map(x=>`<q>${esc(x)}</q>`).join(', ')}.${amb?` ${amb} date${amb>1?'s':''} could be read either way; read as ${dayFirst?'day':'month'}-first (toggle above).`:''}`,'Convert all to one ISO format, YYYY-MM-DD.');
-      if(c.bad.length)add('high',label,`${label}: ${c.bad.length>1?`${c.bad.length} values that aren't valid dates`:'1 value that isn’t a valid date'}`,`For example ${c.bad.slice(0,3).map(v=>`<q>${esc(v)}</q>`).join(', ')}.`,'They become missing on conversion.')}
-    if(c.out.length)add('med',label,`${label}: ${c.out.length} outlier${c.out.length>1?'s':''}`,`${c.out.slice(0,3).map(fmt).join(', ')} ${c.out.length>1?'sit':'sits'} far outside the typical range (median ${fmt(c.med)}).`,'Check if it is real or a data-entry error. Flag it, don’t silently delete it.');
-    if(type==='text'&&c.groups.length)add('med',label,`${label}: same value, different spelling case`,`${c.groups.slice(0,2).map(g=>g.map(v=>`<q>${esc(v)}</q>`).join(' / ')).join('; ')}${c.groups.length>2?` and ${c.groups.length-2} more`:''}. Group-bys split these into separate rows.`,'Map each to its most common spelling.');
-    if(c.uniq===1&&miss===0&&n>1)add('low',label,`${label} has one value in every row`,`Always <q>${esc(c.ex[0])}</q>, so it adds no information.`,'Drop it unless you need it for joins or exports.');
+      if(f.length>1)add('med',label,`${label}: ${f.length} different date formats`,`Found ${f.map(qv).join(', ')}.${amb?` ${amb} date${amb>1?'s':''} could be read either way, so ${amb>1?'they were':'it was'} read as ${dayFirst?'day':'month'}-first. Change this with the switch at the top.`:''}`,'Convert all dates to one ISO format, YYYY-MM-DD.');
+      if(c.bad.length)add('high',label,`${label}: ${c.bad.length>1?`${c.bad.length} values that aren't valid dates`:'1 value that isn’t a valid date'}`,`For example ${c.bad.slice(0,3).map(qv).join(', ')}.`,'These become missing on conversion.')}
+    if(c.out.length)add('med',label,`${label}: ${c.out.length} outlier${c.out.length>1?'s':''}`,`${c.out.slice(0,3).map(fmt).join(', ')} ${c.out.length>1?'sit':'sits'} far outside the typical range (median ${fmt(c.med)}).`,'Check whether it is real or a data-entry error. Flag it rather than deleting it.');
+    if(type==='text'&&c.groups.length)add('med',label,`${label}: same value in different case`,`${c.groups.slice(0,2).map(g=>g.map(qv).join(' / ')).join('; ')}${c.groups.length>2?` and ${c.groups.length-2} more`:''}. Group-bys split these into separate rows.`,'Map each to its most common spelling.');
+    if(c.uniq===1&&miss===0&&n>1)add('low',label,`${label} has the same value in every row`,`Always ${qv(c.ex[0])}, so it adds no information.`,'Drop it unless you need it for joins or exports.');
     return c;
   });
-  // dataset-level
-  const keyOf=r=>r.map(norm).join('\u0001');const keys=rows.map(keyOf);const uniqRows=[...new Set(keys)];
-  const dup=n-uniqRows.length;
+  const keyOf=r=>r.map(norm).join('\u0001');const keys=rows.map(keyOf);
+  const dup=n-new Set(keys).size;
   if(dup)add('high',null,`${dup} duplicate row${dup>1?'s':''}`,`Exact copies inflate counts and totals.`,'Drop the duplicates, keeping the first copy.');
   const urows=[];{const s=new Set();rows.forEach((r,i)=>{if(!s.has(keys[i])){s.add(keys[i]);urows.push(r)}})}
   cols.forEach((c,j)=>{if(!c.isKey||c.type==='empty')return;const cnt={};urows.forEach(r=>{const v=norm(r[j]);if(!NA.has(v.toLowerCase()))cnt[v]=(cnt[v]||0)+1});
     const d=Object.entries(cnt).filter(e=>e[1]>1);c.dupKeys=d.length;
-    if(d.length)add('high',c.name,`${c.name}: ${d.length} ID${d.length>1?'s':''} used on different rows`,`${d.slice(0,3).map(e=>`<q>${esc(e[0])}</q>`).join(', ')} appear${d.length>1?'':'s'} on rows that aren't copies of each other.`,'Review these before any join. One may be a typo.')});
+    if(d.length)add('high',c.name,`${c.name}: ${d.length} ID${d.length>1?'s':''} used on different rows`,`${d.slice(0,3).map(e=>qv(e[0])).join(', ')} appear${d.length>1?'':'s'} on rows that aren't copies of each other.`,'Review these before any join. One may be a typo.')});
   const badHead=head.filter(h=>h!==snake(h)).length;
-  if(badHead)add('low',null,`${badHead} column name${badHead>1?'s':''} need tidying`,`Spaces, capitals or symbols, as in ${head.filter(h=>h!==snake(h)).slice(0,2).map(h=>`<q>${esc(h)}</q>`).join(', ')}, make code awkward.`,'Rename to snake_case.');
+  if(badHead)add('low',null,`${badHead} column name${badHead>1?'s':''} need tidying`,`Spaces, capitals or symbols, as in ${head.filter(h=>h!==snake(h)).slice(0,2).map(qv).join(', ')}, make code awkward to write.`,'Rename to snake_case.');
   const dh=head.map(h=>h.trim().toLowerCase()).filter((h,i,a)=>a.indexOf(h)!==i);
-  if(dh.length)add('high',null,`Repeated column name${dh.length>1?'s':''}`,`${[...new Set(dh)].map(h=>`<q>${esc(h)}</q>`).join(', ')} appear more than once.`,'Give each column a unique name.');
-  if(ragged)add('high',null,`${ragged} row${ragged>1?'s':''} with the wrong number of fields`,`Usually an unquoted comma inside a value. Short rows were padded, long ones cut.`,'Quote values that contain the delimiter, then re-export.');
+  if(dh.length)add('high',null,`Repeated column name${dh.length>1?'s':''}`,`${[...new Set(dh)].map(qv).join(', ')} appear more than once.`,'Give each column a unique name.');
+  if(ragged)add('high',null,`${ragged} row${ragged>1?'s':''} with the wrong number of fields`,`Usually an unquoted comma inside a value. Short rows were padded and long ones cut.`,'Quote values that contain the delimiter, then export again.');
   const order={high:0,med:1,low:2};issues.sort((a,b)=>order[a.sev]-order[b.sev]);
   const pen={high:8,med:4,low:1};const score=Math.max(0,100-issues.reduce((s,i)=>s+pen[i.sev],0));
   const cells=n*W,missing=cols.reduce((s,c)=>s+c.miss,0);
   return {name,delim,head,rows,cols,issues,score,n,W,dup,missing,cells,dayFirst};
 }
 
+/* ---------- cleaning ---------- */
 function clean(A){
   const keep=A.cols.map((c,j)=>[c,j]).filter(([c])=>c.type!=='empty');
   const L={renamed:A.cols.filter((c,j)=>c.key!==A.head[j]).length,ws:0,ph:0,nums:0,badNum:0,dates:0,badDate:0,cased:0,bools:0};
   A.cols.forEach(c=>{L.ws+=c.ws;L.ph+=c.ph});
-  let out=A.rows.map(r=>keep.map(([c,j])=>{
+  let out=A.rows.map((r,i)=>{const v=keep.map(([c,j])=>{
     const v=norm(r[j]);if(NA.has(v.toLowerCase()))return '';
     if(c.type==='number'){if(reNum.test(v))return String(+v);const s=numLike(v);if(s!==null){L.nums++;return String(+s)}L.badNum++;return ''}
     if(c.type==='date'){const p=pdate(v,A.dayFirst);if(!p){L.badDate++;return ''}if(p.iso!==v)L.dates++;return p.iso}
     if(c.type==='boolean'){const b=BOOL[v.toLowerCase()];if(b!==v)L.bools++;return b??''}
     if(c.type==='text'&&c.groups.length){const k=c.canon.get(v.toLowerCase());if(k!==v){L.cased++;return k}}
-    return v}));
-  const before=out.length;const s=new Set();out=out.filter(r=>{const k=r.join('\u0001');if(s.has(k))return false;s.add(k);return true});
+    return v});return {v,i}});
+  const before=out.length;const s=new Set();out=out.filter(r=>{const k=r.v.join('\u0001');if(s.has(k))return false;s.add(k);return true});
   L.dupes=before-out.length;
-  const header=keep.map(([c])=>c.key);
-  const flagged=[];
+  const header=keep.map(([c])=>c.key);const flagged=[];
   keep.forEach(([c],k)=>{if(!c.out.length)return;
-    const nums=out.map(r=>r[k]===''?NaN:+r[k]);const sorted=nums.filter(x=>!isNaN(x)).sort((a,b)=>a-b);
+    const nums=out.map(r=>r.v[k]===''?NaN:+r.v[k]);const sorted=nums.filter(x=>!isNaN(x)).sort((a,b)=>a-b);
     const q1=quant(sorted,.25),q3=quant(sorted,.75),iqr=q3-q1;
     header.push(`${c.key}_outlier`);let f=0;
-    out.forEach((r,i)=>{const o=!isNaN(nums[i])&&(nums[i]<q1-1.5*iqr||nums[i]>q3+1.5*iqr);if(o)f++;r.push(o?'True':'False')});
+    out.forEach((r,i)=>{const o=!isNaN(nums[i])&&(nums[i]<q1-1.5*iqr||nums[i]>q3+1.5*iqr);if(o)f++;r.v.push(o?'True':'False')});
     flagged.push([c.key,f])});
   L.dropped=A.cols.filter(c=>c.type==='empty').map(c=>c.key);L.flagged=flagged;
   const q=v=>/[",\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;
-  const csv=[header,...out].map(r=>r.map(q).join(',')).join('\n')+'\n';
-  return {header,rows:out,csv,L};
+  const rows=out.map(r=>r.v);
+  const csv=[header,...rows].map(r=>r.map(q).join(',')).join('\n')+'\n';
+  return {header,rows,src:out.map(r=>r.i),keep:keep.map(([,j])=>j),csv,L};
 }
 
+const baseName=A=>A.name&&A.name!=='Pasted text'&&A.name!=='Messy sample'?A.name.replace(/\.[^.]+$/,''):'data';
+
+/* ---------- pandas script ---------- */
 function pyScript(A){
   const s=JSON.stringify;const C=A.cols;const out=[];
   const file=A.name&&A.name!=='Pasted text'&&A.name!=='Messy sample'?A.name:'your_file.csv';
@@ -388,79 +520,145 @@ function pyScript(A){
     outl.forEach(c=>out.push(`q1, q3 = df[${s(c.key)}].quantile([0.25, 0.75])`,'iqr = q3 - q1',
       `df[${s(c.key+'_outlier')}] = ~df[${s(c.key)}].between(q1 - 1.5 * iqr, q3 + 1.5 * iqr) & df[${s(c.key)}].notna()`))}
   C.filter(c=>c.uniq===1&&c.miss===0&&c.n>1).forEach(c=>out.push('',`# ${c.key} is the same in every row. Drop it if you don't need it:`,`# df = df.drop(columns=[${s(c.key)}])`));
-  out.push('','df.to_csv("cleaned.csv", index=False)','print(df.dtypes)');
+  out.push('',`df.to_csv(${s(baseName(A)+'_cleaned.csv')}, index=False)`,'print(df.dtypes)');
   return out.join('\n')+'\n';
 }
 
-const sevColor={high:'var(--coral)',med:'var(--amb)',low:'#7fd1a8'};
-const sevName={high:'High',med:'Medium',low:'Low'};
-let last=null,lastText=null,lastName=null;
+function highlight(code){
+  const re=/(#[^\n]*)|((?:\b[rf])?"(?:\\.|[^"\\\n])*")|\b(import|from|def|return|for|in|lambda|True|False|None|and|or|not|print)\b|\b(\d+(?:\.\d+)?)\b/g;
+  let o='',last=0,m;
+  while(m=re.exec(code)){o+=esc(code.slice(last,m.index));const cls=m[1]?'c':m[2]?'s':m[3]?'k':'n';o+=`<span class="${cls}">${esc(m[0])}</span>`;last=re.lastIndex}
+  return o+esc(code.slice(last));
+}
 
-function render(A){
-  const R=clean(A);last={A,R};
-  $('src').textContent=`${A.name} · ${A.delim==='\t'?'tab':A.delim===','?'comma':`"${A.delim}"`}-separated`;
-  $('score').textContent=A.score;$('ptr').style.left=A.score+'%';
-  $('label').textContent=A.score>=85?'Healthy. A light tidy-up is enough.':A.score>=60?'Needs a clean before analysis.':'Not safe to analyse yet.';
+/* ---------- UI ---------- */
+const sevName={high:'High',med:'Medium',low:'Low'};
+const sevColor={high:'var(--coral)',med:'var(--amb)',low:'var(--mint)'};
+const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+let framed=true;try{framed=window.self!==window.top}catch{}
+const S={A:null,R:null,py:'',text:null,name:null,size:0,sev:'all',col:null,tab:'clean'};
+const MAXROWS=200;
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copy(text,what){
+  try{await navigator.clipboard.writeText(text);toast(`${what} copied`)}
+  catch{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();toast(ok?`${what} copied`:'Copying is blocked here')}
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast(`Downloading ${name}`)}
+const plain=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('q').forEach(q=>q.textContent=`"${q.textContent}"`);return d.textContent};
+const sizeTxt=b=>b<1024?`${b} B`:b<1048576?`${(b/1024).toFixed(1)} KB`:`${(b/1048576).toFixed(1)} MB`;
+const verdict=s=>s>=85?['Healthy','A light tidy-up is enough before analysis.','var(--mint)']:s>=60?['Needs a clean','Fix the issues below before you trust any totals.','var(--amb)']:['Not safe to analyse yet','Counts, totals and joins will be wrong until this is cleaned.','var(--coral)'];
+
+function renderHero(){
+  const A=S.A;const [v,sub,col]=verdict(A.score);
+  $('fname').textContent=A.name;
+  $('fmeta').textContent=`${S.size?sizeTxt(S.size)+' · ':''}${A.delim==='\t'?'tab':A.delim===','?'comma':A.delim===';'?'semicolon':'pipe'}-separated`;
+  $('score').textContent=A.score;$('label').textContent=v;$('labelSub').textContent=sub;
+  const arc=$('arc');arc.style.stroke=col;arc.style.strokeDashoffset=String(326.7*(1-A.score/100));
   const figs=[[fmt(A.n),'rows'],[A.W,'columns'],[A.dup,'duplicate rows'],[`${Math.round(A.missing/A.cells*100)}%`,'cells missing']];
   $('figs').innerHTML=figs.map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
   const cnt={high:0,med:0,low:0};A.issues.forEach(i=>cnt[i.sev]++);const mx=Math.max(1,...Object.values(cnt));
-  $('sev').innerHTML=Object.keys(cnt).map(k=>`<div><span>${sevName[k]}</span><i style="width:${cnt[k]/mx*100}%;background:${sevColor[k]};min-width:${cnt[k]?8:0}px"></i><em>${cnt[k]}</em></div>`).join('');
-  const affected=new Set(A.issues.filter(i=>i.col).map(i=>i.col)).size;
-  $('dxTitle').textContent=A.issues.length?`${A.issues.length} problem${A.issues.length>1?'s':''} found${affected?` across ${affected} column${affected>1?'s':''}`:''}`:'No problems found';
-  $('dxSub').textContent=A.issues.length?'Most serious first. Every fix below is already in the script and the cleaned CSV.':'This file looks analysis-ready.';
-  $('issues').innerHTML=A.issues.length?A.issues.map(i=>`<li class="s-${i.sev}"><span class="chip">${sevName[i.sev]}</span><h3>${esc(i.title)}</h3><p>${i.detail}</p><p class="fix">Fix: ${esc(i.fix)}</p></li>`).join(''):'<li class="ok">Nothing to fix. Types are consistent, nothing is duplicated and nothing is missing.</li>';
-  $('coltab').tBodies[0].innerHTML=A.cols.map(c=>{
-    let sum='';
-    if(c.type==='number'&&c.min!=null)sum=`min ${fmt(c.min)} · median ${fmt(c.med)} · max ${fmt(c.max)}`;
-    else if(c.type==='date'&&c.first)sum=`${c.first} to ${c.last}`;
-    else if(c.top)sum=`most common: ${esc(c.top[0])} (${c.top[1]})`;
-    if(c.isKey)sum+=sum?' · ID column':'ID column';
-    const p=c.n?c.miss/c.n:0;
-    return `<tr><td><b>${esc(c.name)}</b></td><td><span class="ty">${c.type}</span></td><td><span class="mb"><i><s style="width:${p*100}%"></s></i>${c.miss} (${Math.round(p*100)}%)</span></td><td>${fmt(c.uniq)}</td><td>${sum}</td><td class="ex">${c.ex.map(esc).join(', ')}</td></tr>`}).join('');
-  $('py').textContent=pyScript(A);
-  const L=R.L;const log=[
-    [L.renamed,'column names changed to snake_case'],[L.ws,'values trimmed of stray spaces'],[L.ph,'placeholders like N/A made truly blank'],
-    [L.nums,'numbers freed from ₹, commas or %'],[L.badNum,'non-numbers blanked in number columns'],[L.dates,'dates converted to YYYY-MM-DD'],[L.badDate,'invalid dates blanked'],
-    [L.bools,'yes/no values set to True/False'],[L.cased,'values unified to one spelling'],[L.dropped.length,`empty column${L.dropped.length>1?'s':''} dropped${L.dropped.length?`: ${L.dropped.join(', ')}`:''}`],
-    [L.dupes,'duplicate rows removed'],...L.flagged.map(([k,f])=>[f,`outlier${f>1?'s':''} flagged in ${k}_outlier`])].filter(x=>x[0]);
-  $('log').innerHTML=log.length?log.map(([n,t])=>`<li><b>${n}</b><span>${esc(t)}</span></li>`).join(''):'<li><b>0</b><span>changes needed</span></li>';
-  const show=R.rows.slice(0,8);
-  $('prev').innerHTML=`<thead><tr>${R.header.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${show.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  $('prevNote').textContent=`Showing ${show.length} of ${fmt(R.rows.length)} cleaned rows.`;
+  $('sev').innerHTML=Object.keys(cnt).map(k=>`<div><span>${sevName[k]}</span><i><s style="width:${cnt[k]/mx*100}%;background:${sevColor[k]}"></s></i><em>${cnt[k]}</em></div>`).join('');
 }
+function renderIssues(){
+  const A=S.A;const cnt={all:A.issues.length,high:0,med:0,low:0};A.issues.forEach(i=>cnt[i.sev]++);
+  const affected=new Set(A.issues.filter(i=>i.col).map(i=>i.col)).size;
+  $('dxTitle').textContent=A.issues.length?`${A.issues.length} issue${A.issues.length>1?'s':''} found${affected?` in ${affected} column${affected>1?'s':''}`:''}`:'No issues found';
+  $('chips').innerHTML=['all','high','med','low'].map(k=>`<button type="button" class="chip" data-sev="${k}" aria-pressed="${S.sev===k}">${k==='all'?'All':sevName[k]} <em>${cnt[k]}</em></button>`).join('');
+  $('colf').classList.toggle('on',!!S.col);$('colfName').textContent=S.col||'';
+  const list=A.issues.filter(i=>(S.sev==='all'||i.sev===S.sev)&&(!S.col||i.col===S.col));
+  $('issues').innerHTML=!A.issues.length?'<div class="ok">Nothing to fix. Types are consistent, nothing is duplicated and nothing is missing.</div>':
+    list.length?list.map(i=>`<details class="it s-${i.sev}"${i.sev==='high'?' open':''}><summary><span class="dot">${sevName[i.sev]}</span><h3>${esc(i.title)}<span>${i.col?`Column: ${esc(i.col)}`:'Whole file'}</span></h3>${chev}</summary><div class="body"><p>${i.detail}</p><div class="fix"><b>Fix</b><span>${esc(i.fix)}</span></div></div></details>`).join(''):
+    '<div class="ok">No issues match this filter.</div>';
+}
+function renderCols(){
+  const A=S.A;const per={};A.issues.forEach(i=>{if(i.col)per[i.col]=(per[i.col]||0)+1});
+  $('coltab').tBodies[0].innerHTML=A.cols.map(c=>{
+    let d='';
+    if(c.type==='number'&&c.min!=null){const mx=Math.max(1,...(c.hist||[1]));
+      d=`${c.hist?`<span class="hist" aria-hidden="true">${c.hist.map(b=>`<i style="height:${b/mx*100}%"></i>`).join('')}</span>`:''}<span class="sum"><b>${fmt(c.min)}</b> to <b>${fmt(c.max)}</b>, median ${fmt(c.med)}${c.out.length?` · ${c.out.length} outlier${c.out.length>1?'s':''} not shown`:''}</span>`}
+    else if(c.type==='date'&&c.first)d=`<span class="sum"><b>${c.first}</b> to <b>${c.last}</b>${Object.keys(c.fm).length>1?` · ${Object.keys(c.fm).length} formats`:''}</span>`;
+    else if(c.tops)d=`<span class="sum">${c.tops.map(([v,k])=>`<b>${esc(v)}</b> ${k}`).join(' · ')}${c.uniq>3?` · +${fmt(c.uniq-3)} more`:''}</span>`;
+    else d='<span class="sum">No values</span>';
+    if(c.isKey)d+=' <span class="sum">· ID column</span>';
+    const p=c.n?c.miss/c.n:0;const k=per[c.name]||0;
+    return `<tr><td><button class="cn" type="button" data-col="${esc(c.name)}">${esc(c.name)}</button></td><td><span class="ty ${c.type}">${c.type}</span></td><td><span class="mb"><i><s style="width:${p*100}%"></s></i>${fmt(c.miss)} (${Math.round(p*100)}%)</span></td><td>${fmt(c.uniq)}</td><td>${d}</td><td>${k?`<span class="badge">${k} issue${k>1?'s':''}</span>`:'<span class="badge ok">Clean</span>'}</td></tr>`}).join('');
+}
+function renderLog(){
+  const L=S.R.L;const log=[
+    [L.renamed,'column names to snake_case'],[L.ws,'values trimmed'],[L.ph,'placeholders made blank'],
+    [L.nums,'numbers freed from ₹, commas or %'],[L.badNum,'non-numbers blanked'],[L.dates,'dates to YYYY-MM-DD'],[L.badDate,'invalid dates blanked'],
+    [L.bools,'yes/no values to True/False'],[L.cased,'spellings unified'],[L.dropped.length,`empty column${L.dropped.length>1?'s':''} dropped`],
+    [L.dupes,`duplicate row${L.dupes>1?'s':''} removed`],...L.flagged.map(([k,f])=>[f,`outlier${f>1?'s':''} flagged in ${k}_outlier`])].filter(x=>x[0]);
+  $('log').innerHTML=log.length?log.map(([n,t])=>`<span><b>${fmt(n)}</b>${esc(t)}</span>`).join(''):'<span><b>0</b>changes needed</span>';
+}
+function renderPane(){
+  const A=S.A,R=S.R,t=S.tab;
+  ['clean','orig','py'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===t)));
+  $('copyOut').querySelector('span').textContent=t==='py'?'Copy script':'Copy CSV';
+  $('dlOut').hidden=framed;$('dlOut').querySelector('span').textContent=t==='py'?'Download .py':'Download .csv';
+  const legend=(items)=>`<div class="legend">${items.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+  if(t==='py'){$('pane').innerHTML=`<pre class="code"><code>${highlight(S.py)}</code></pre>`;$('paneNote').textContent='Needs pandas 2.0 or newer. Run it on a copy of your original file.';return}
+  if(t==='clean'){
+    const outCols=R.header.map((h,k)=>k<R.keep.length?R.keep[k]:-1);
+    const body=R.rows.slice(0,MAXROWS).map((r,ri)=>{const src=A.rows[R.src[ri]];
+      return `<tr><td class="rn">${R.src[ri]+1}</td>${r.map((v,k)=>{const j=outCols[k];let cls='';
+        if(j<0){if(v==='True')cls='out'}else{const o=src[j];if(v===''&&norm(o)!=='')cls='blk';else if(v!==o)cls='chg'}
+        return `<td${cls?` class="${cls}"`:''}>${esc(v)}</td>`}).join('')}</tr>`}).join('');
+    $('pane').innerHTML=`<div class="grid"><table><thead><tr><th class="rn">Row</th>${R.header.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`+
+      legend([['light-dark(#e6f5c8,#1f3b1f)','Changed'],['light-dark(#ffe2dc,#3d1f19)','Made blank'],['light-dark(#fbe6bf,#3b2c10)','Outlier flagged']]);
+    $('paneNote').textContent=`Showing ${fmt(Math.min(MAXROWS,R.rows.length))} of ${fmt(R.rows.length)} cleaned rows. Row numbers refer to the original file.`;return}
+  const kept=new Set(R.src);
+  const body=A.rows.slice(0,MAXROWS).map((r,i)=>`<tr${kept.has(i)?'':' class="rm"'}><td class="rn">${i+1}</td>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+  $('pane').innerHTML=`<div class="grid"><table><thead><tr><th class="rn">Row</th>${A.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`+legend([['var(--line)','Struck through: removed as a duplicate']]);
+  $('paneNote').textContent=`Showing ${fmt(Math.min(MAXROWS,A.n))} of ${fmt(A.n)} original rows, exactly as uploaded.`;
+}
+function render(){renderHero();renderIssues();renderCols();renderLog();renderPane()}
 
-function run(text,name){
-  $('err').hidden=true;
-  try{lastText=text;lastName=name;render(analyse(text,$('dayfirst').checked,name))}
-  catch(e){$('err').textContent=e.message||'Could not read that file.';$('err').hidden=false}
+function run(text,name,size){
+  $('err').hidden=true;$('label').textContent='Analysing…';$('labelSub').textContent='';
+  setTimeout(()=>{
+    try{const A=analyse(text,$('dayfirst').checked,name);S.A=A;S.R=clean(A);S.py=pyScript(A);S.text=text;S.name=name;S.size=size||0;S.col=null;S.sev='all';render()}
+    catch(e){$('err').textContent=e.message||'Could not read that file.';$('err').hidden=false;if(S.A)renderHero()}
+  },20);
 }
 function readFile(f){
-  if(!f)return;if(f.size>50*1024*1024){$('err').textContent='That file is over 50 MB. Try a sample of it.';$('err').hidden=false;return}
-  const r=new FileReader();r.onload=()=>run(String(r.result),f.name);r.onerror=()=>{$('err').textContent='Could not read that file.';$('err').hidden=false};r.readAsText(f);
+  if(!f)return;
+  if(f.size>50*1024*1024){$('err').textContent='That file is over 50 MB. Try a sample of its rows.';$('err').hidden=false;return}
+  const r=new FileReader();r.onload=()=>run(String(r.result),f.name,f.size);r.onerror=()=>{$('err').textContent='Could not read that file.';$('err').hidden=false};r.readAsText(f);
 }
-async function copy(text,btn){
-  const old=btn.textContent;
-  try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}
-  catch{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();btn.textContent=ok?'Copied':'Copy blocked here'}
-  setTimeout(()=>btn.textContent=old,1600);
+function report(){
+  const A=S.A;const [v]=verdict(A.score);
+  return [`# CSV Doctor report: ${A.name}`,'',`**Score:** ${A.score}/100 (${v})`,'',`${fmt(A.n)} rows · ${A.W} columns · ${A.dup} duplicate rows · ${Math.round(A.missing/A.cells*100)}% of cells missing`,'','## Issues','',
+    ...(A.issues.length?A.issues.map(i=>`- **${sevName[i.sev]}:** ${i.title}. ${plain(i.detail)} *Fix:* ${i.fix}`):['None found.']),'',
+    '## Columns','','| Column | Type | Missing | Distinct |','|---|---|---|---|',...A.cols.map(c=>`| ${c.name} | ${c.type} | ${c.miss} | ${c.uniq} |`)].join('\n')+'\n';
 }
 
-$('pick').addEventListener('click',()=>$('file').click());
-$('file').addEventListener('change',e=>readFile(e.target.files[0]));
+$('drop').addEventListener('click',()=>$('file').click());
+$('drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+$('file').addEventListener('change',e=>{readFile(e.target.files[0]);e.target.value=''});
 const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
-$('run').addEventListener('click',()=>{const t=$('paste').value;if(!t.trim()){$('err').textContent='Paste some CSV text first.';$('err').hidden=false;return}run(t,'Pasted text')});
-$('sample').addEventListener('click',()=>{$('paste').value=SAMPLE;run(SAMPLE,'Messy sample')});
-$('dayfirst').addEventListener('change',()=>{if(lastText)run(lastText,lastName)});
-$('copyPy').addEventListener('click',e=>last&&copy($('py').textContent,e.currentTarget));
-$('copyCsv').addEventListener('click',e=>last&&copy(last.R.csv,e.currentTarget));
+$('pasteToggle').addEventListener('click',e=>{const p=$('pastePanel');p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('paste').focus()});
+$('run').addEventListener('click',()=>{const t=$('paste').value;if(!t.trim()){$('err').textContent='Paste some CSV text first.';$('err').hidden=false;return}run(t,'Pasted text',new Blob([t]).size)});
+$('sample').addEventListener('click',()=>{run(SAMPLE,'Messy sample',new Blob([SAMPLE]).size);document.getElementById('report').scrollIntoView()});
+$('dayfirst').addEventListener('change',()=>{if(S.text)run(S.text,S.name,S.size)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sev]');if(!b)return;S.sev=b.dataset.sev;renderIssues()});
+$('colfClear').addEventListener('click',()=>{S.col=null;renderIssues()});
+$('coltab').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;S.col=b.dataset.col;S.sev='all';renderIssues();$('report').scrollIntoView()});
+['clean','orig','py'].forEach(k=>$('t-'+k).addEventListener('click',()=>{S.tab=k;renderPane()}));
+$('t-clean').parentElement.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ks=['clean','orig','py'];const i=(ks.indexOf(S.tab)+(e.key==='ArrowRight'?1:2))%3;S.tab=ks[i];renderPane();$('t-'+ks[i]).focus()});
+$('copyOut').addEventListener('click',()=>{if(!S.A)return;S.tab==='py'?copy(S.py,'Script'):S.tab==='orig'?copy(S.text,'Original CSV'):copy(S.R.csv,'Cleaned CSV')});
+$('dlOut').addEventListener('click',()=>{if(!S.A)return;const b=baseName(S.A);S.tab==='py'?download(`clean_${b}.py`,S.py,'text/x-python'):S.tab==='orig'?download(`${b}.csv`,S.text,'text/csv'):download(`${b}_cleaned.csv`,S.R.csv,'text/csv')});
+$('copyRep').addEventListener('click',()=>{if(S.A)copy(report(),'Report')});
+addEventListener('claude:export',e=>{if(S.A)e.detail.setRows('#issues',S.A.issues.map(i=>({Severity:sevName[i.sev],Issue:i.title,Column:i.col||'Whole file',Details:plain(i.detail),Fix:i.fix})))});
 
-$('paste').value=SAMPLE;run(SAMPLE,'Messy sample');
+run(SAMPLE,'Messy sample',new Blob([SAMPLE]).size);
 window.__csvDoctor={analyse,clean,pyScript};
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea,#dayfirst').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#paste,#dayfirst').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

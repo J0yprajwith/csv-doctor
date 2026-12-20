@@ -2,12 +2,18 @@
 
 Diagnose and clean a messy CSV in seconds, entirely in your browser.
 
+**Live demo: [csv-doctor-eight.vercel.app](https://csv-doctor-eight.vercel.app)**
+
+![CSV Doctor: a health score of 37 out of 100 for a messy sample file](og.png)
+
 Drop in a CSV and CSV Doctor gives you:
 
-- **A health score (0–100)** with every problem ranked High, Medium or Low
-- **Column profiles**: inferred type, missing values, distinct counts, ranges and examples
-- **A ready-to-run pandas script** written for *your* file's problems
-- **A cleaned CSV** you can copy straight out of the page
+- **A health score (0–100)** with every issue ranked High, Medium or Low, filterable by severity or by column
+- **Column profiles**: inferred type, missing values, distinct counts, histograms for numeric columns and top values for text
+- **A before-and-after view** of your data, with every changed, blanked or flagged cell highlighted and removed duplicates struck through
+- **A ready-to-run pandas script** written for *your* file's problems, with syntax highlighting
+- **A cleaned CSV** and the script, to copy or download
+- **A Markdown report** to paste into a ticket, email or pull request
 
 No data is uploaded. Parsing, profiling and cleaning all happen client-side in plain JavaScript, so it's safe to use with files you can't share.
 
